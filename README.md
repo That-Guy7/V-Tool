@@ -29,7 +29,7 @@ Made with help from AI. It is a tool to help people make mods, not to replace an
 
 ## License
 
-V-Tool is free software, and it is intended to remain free.
+V-Tool is free to use, and it is intended to remain free.
 
 You are welcome to:
 - Download and use V-Tool for free.
