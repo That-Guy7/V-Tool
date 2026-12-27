@@ -1,0 +1,5 @@
+{"$schema":"https://schema.tauri.app/config/2","productName":"V-Tool","version":"0.2.0",
+"identifier":"com.vtool.public",
+"build":{"frontendDist":"../src"},
+"app":{"withGlobalTauri":true,"windows":[{"title":"V-Tool","width":1100,"height":720,"minWidth":800,"minHeight":560,"dragDropEnabled":false}],"security":{"csp":null}},
+"bundle":{"active":true,"targets":"nsis","icon":["icons/icon.ico","icons/icon.png"]}}
