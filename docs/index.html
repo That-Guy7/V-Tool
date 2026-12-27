@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V-Tool: make FNF mods the easy way</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{color:#fff;font:600 17px/1.6 "Segoe UI",sans-serif;background:repeating-linear-gradient(115deg,#2b1055 0 40px,#321263 40px 80px)}
+main{max-width:820px;margin:auto;padding:32px 16px}
+h1,h2,.btn{font-family:"Arial Black",Impact,sans-serif;font-style:italic;text-transform:uppercase;text-shadow:2px 2px 0 #000}
+h1{font-size:clamp(48px,12vw,96px);color:#3dd9ff;text-align:center;line-height:1.1}
+h2{color:#ffe14d;margin-bottom:8px}
+header{text-align:center;margin-bottom:28px}
+.btn{display:inline-block;margin-top:16px;padding:14px 28px;background:#ff2e93;color:#fff;text-decoration:none;border:3px solid #000;border-radius:10px;box-shadow:0 5px 0 #000;transition:transform .15s}
+.btn:hover,.btn:focus-visible{transform:translateY(-3px) scale(1.04)}
+section{background:#12071fee;border:3px solid #000;border-radius:14px;padding:20px 24px;margin-bottom:18px}
+li{margin-left:20px}
+img{max-width:100%;border:3px solid #000;border-radius:10px;margin-top:10px}
+a{color:#3dd9ff}
+footer{text-align:center;font-size:14px}
+@media(prefers-reduced-motion:reduce){.btn{transition:none}}
+</style></head><body><main>
+<header><h1>V-Tool</h1><p>A beginner-friendly Windows app for making Friday Night Funkin’ (V-Slice) mods.</p>
+<a class="btn" href="https://github.com/That-Guy7/V-Tool/releases">Download</a></header>
+<section><h2>What it does</h2><ul>
+<li>Turns a video into a sprite sheet</li><li>Previews and adjusts the title screen GF</li>
+<li>Makes BF, opponent and GF characters</li><li>Sets up songs (place notes in the game’s chart editor)</li>
+<li>Builds your mod as a folder or .zip</li><li>Views and edits mod files, with backups</li></ul></section>
+<section id="shots"><h2>Screenshots</h2>
+<img src="screenshot1.png" alt="V-Tool screenshot 1" onerror="this.remove()">
+<img src="screenshot2.png" alt="V-Tool screenshot 2" onerror="this.remove()">
+<img src="screenshot3.png" alt="V-Tool screenshot 3" onerror="this.remove()"></section>
+<section><h2>Your first mod</h2><ol>
+<li>In <b>Video to sprites</b>, load a short video with a plain background.</li>
+<li>Get the frames and press <b>Export</b>, keeping the default names.</li>
+<li>Press <b>Open in preview</b> and adjust size and position.</li>
+<li>Press <b>Put in my mod</b>, name your mod and build it.</li>
+<li>Copy the folder into the game’s <b>mods</b> folder and start the game.</li></ol></section>
+<section><h2>Good to know</h2><ul>
+<li>Windows only. The app isn’t signed, so Windows may warn you.</li>
+<li><code>Animation.json</code> characters can’t be opened.</li>
+<li>Characters, songs and the title sound have had little in-game testing.</li>
+<li>Free to use and share. Selling it isn’t allowed without permission: see the <a href="https://github.com/That-Guy7/V-Tool/blob/main/LICENSE">license</a>.</li></ul></section>
+<footer>Made with help from AI. An unofficial fan project, not made or endorsed by The Funkin’ Crew.</footer>
+</main>
+<script>if(!document.querySelector('#shots img'))document.getElementById('shots').hidden=true;
+addEventListener('load',()=>document.getElementById('shots').hidden=!document.querySelector('#shots img'));</script>
+</body></html>
