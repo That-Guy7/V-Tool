@@ -27,4 +27,22 @@ Install Node.js, Rust and the Microsoft C++ Build Tools, then run `npm install` 
 ## Credits
 Made with help from AI. It is a tool to help people make mods, not to replace anyone.
 
+## License
+
+V-Tool is free software, and it is intended to remain free.
+
+You are welcome to:
+- Download and use V-Tool for free.
+- Modify its source code.
+- Create your own modifications and versions.
+- Share V-Tool with other people for free.
+
+**However, selling V-Tool or modified versions of V-Tool is strictly prohibited without permission from the original copyright holder.**
+
+V-Tool must not be sold, rented, or distributed behind a paid download or subscription.
+
+Please respect the work that goes into this project and help keep V-Tool free for everyone.
+
+See the [LICENSE](LICENSE) file for the complete terms.
+
 V-Tool is an unofficial fan project, not made or endorsed by The Funkin' Crew.
