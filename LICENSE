@@ -1,9 +1,23 @@
-MIT License
+# V-Tool Non-Commercial Redistribution License
 
-Copyright (c) 2026 V-Tool contributors
+Copyright (c) 2026 ThatGuy
 
-Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and its associated documentation files (the "Software"), to use, copy, modify, and redistribute the Software, subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+1. **Free distribution:** Anyone may distribute the original or modified versions of the Software, provided that no fee is charged for the Software itself or access to it.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+2. **No resale:** Selling, renting, or commercially redistributing the original or modified versions of the Software is strictly prohibited without prior written permission from the copyright holder.
+
+3. **Modifications:** Anyone may modify the Software and share their modified versions, provided that those versions follow this license.
+
+4. **Copyright notice:** This copyright notice and license must be included in all copies or substantial portions of the Software.
+
+5. **No paid access:** Charging for downloads, subscriptions, or access to the Software is prohibited without prior written permission from the copyright holder.
+
+6. **Your mods:** This license covers only V-Tool itself, not the mods you make with it. It gives no rights to Friday Night Funkin' or to other people's art, music or other content.
+
+7. **Third-party components:** These remain under their own licenses.
+
+DISCLAIMER:
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM THE USE OF THE SOFTWARE.
