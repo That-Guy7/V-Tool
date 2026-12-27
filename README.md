@@ -44,5 +44,6 @@ V-Tool must not be sold, rented, or distributed behind a paid download or subscr
 Please respect the work that goes into this project and help keep V-Tool free for everyone.
 
 See the [LICENSE](LICENSE) file for the complete terms.
+
 ---
 V-Tool is an unofficial fan project, not made or endorsed by The Funkin' Crew.
