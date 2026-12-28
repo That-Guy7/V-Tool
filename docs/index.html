@@ -16,11 +16,29 @@ li{margin-left:20px}
 img{max-width:100%;border:3px solid #000;border-radius:10px;margin-top:10px}
 a{color:#3dd9ff}
 footer{text-align:center;font-size:14px}
-@media(prefers-reduced-motion:reduce){.btn{transition:none}}
+
+body{animation:scroll 8s linear infinite}
+@keyframes scroll{to{background-position:176.5px 0}}
+h1{animation:beat .59s infinite;text-shadow:5px 5px 0 #000,-3px -3px 0 #ff2e93}
+@keyframes beat{0%{transform:scale(1.07) rotate(-3deg)}45%,100%{transform:scale(1) rotate(-3deg)}}
+.eq{display:flex;justify-content:center;align-items:end;gap:6px;height:46px;margin:14px 0}
+.eq i{width:12px;height:100%;background:#ffe14d;border:2px solid #000;transform-origin:bottom;animation:eq .59s ease-in-out infinite alternate}
+.eq i:nth-child(3n){background:#ff2e93;animation-delay:-.2s}.eq i:nth-child(3n+1){background:#3dd9ff;animation-delay:-.4s}
+@keyframes eq{from{transform:scaleY(.25)}}
+.btn{font-size:24px;padding:18px 40px}
+#ver{display:block;font-size:14px;margin-top:12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.cards li{list-style:none;margin:0;background:#2b1a47;border:3px solid #000;border-radius:10px;padding:14px;transition:transform .15s,background .15s}
+.cards li:hover{transform:translateY(-5px) rotate(-1.5deg);background:#43286e}
+ol{counter-reset:s}ol li{list-style:none;margin:10px 0;counter-increment:s}
+ol li::before{content:counter(s);display:inline-block;width:30px;margin-right:10px;text-align:center;background:#ffe14d;color:#12071f;border:2px solid #000;border-radius:50%}
+.js section{opacity:0;transform:translateY(40px);transition:.5s cubic-bezier(.2,1.4,.5,1)}
+.js section.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><main>
-<header><h1>V-Tool</h1><p>A beginner-friendly Windows app for making Friday Night Funkin’ (V-Slice) mods.</p>
-<a class="btn" href="https://github.com/That-Guy7/V-Tool/releases">Download</a></header>
-<section><h2>What it does</h2><ul>
+<header><h1>V-Tool</h1><div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><p>A beginner-friendly Windows app for making Friday Night Funkin’ (V-Slice) mods.</p>
+<a class="btn" id="dl" href="https://github.com/That-Guy7/V-Tool/releases">⬇ Download</a><span id="ver">For Windows. Free.</span></header>
+<section><h2>What it does</h2><ul class="cards">
 <li>Turns a video into a sprite sheet</li><li>Previews and adjusts the title screen GF</li>
 <li>Makes BF, opponent and GF characters</li><li>Sets up songs (place notes in the game’s chart editor)</li>
 <li>Builds your mod as a folder or .zip</li><li>Views and edits mod files, with backups</li></ul></section>
@@ -43,4 +61,19 @@ footer{text-align:center;font-size:14px}
 </main>
 <script>if(!document.querySelector('#shots img'))document.getElementById('shots').hidden=true;
 addEventListener('load',()=>document.getElementById('shots').hidden=!document.querySelector('#shots img'));</script>
+<script>
+// point the button straight at the newest installer (pre-releases count too)
+fetch('https://api.github.com/repos/That-Guy7/V-Tool/releases').then(r=>r.json()).then(list=>{
+  for(const release of list){
+    const file=!release.draft&&release.assets.find(a=>a.name.endsWith('.exe'));
+    if(file){document.getElementById('dl').href=file.browser_download_url;
+      document.getElementById('ver').textContent=release.tag_name+' · Windows · '+(file.size/1048576).toFixed(1)+' MB';return}
+  }
+}).catch(()=>{});
+if('IntersectionObserver'in window){
+  document.documentElement.classList.add('js');
+  const seen=new IntersectionObserver(all=>all.forEach(e=>e.isIntersecting&&e.target.classList.add('in')));
+  document.querySelectorAll('section').forEach(x=>seen.observe(x));
+}
+</script>
 </body></html>
