@@ -21,7 +21,8 @@ $("topreview").onclick = async () => {
   await openInPreview(window.last); show("XML + preview");
 };
 $("tomod").onclick = async () => {
-  window.last = null; await $("psave").onclick();
+  window.last = null; window.putOnly = true;
+  try { await $("psave").onclick(); } finally { window.putOnly = false; }
   if (!window.last) return;
   window.modFiles = window.last; $("mpng").value = $("mxml").value = "";
   show("Mod builder"); say("Your GF is added. Fill in the mod name and press Build.");

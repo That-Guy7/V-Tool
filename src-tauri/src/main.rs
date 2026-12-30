@@ -2,12 +2,12 @@
 use std::fs;
 use tauri::Manager;
 
-// Saves into a NEW folder in Downloads/V-Tool, so nothing is ever overwritten.
+// Saves into a NEW folder in Downloads/V-Tool/Exports, so nothing is ever overwritten.
 #[tauri::command]
 fn save_sheet(app: tauri::AppHandle, name: String, png: Vec<u8>, xml: String) -> Result<String, String> {
     let clean: String = name.chars().filter(|c| c.is_alphanumeric() || *c == '-' || *c == '_').collect();
     if clean.is_empty() { return Err("Use letters or numbers in the name".into()); }
-    let base = app.path().download_dir().map_err(|e| e.to_string())?.join("V-Tool");
+    let base = app.path().download_dir().map_err(|e| e.to_string())?.join("V-Tool").join("Exports");
     let mut dir = base.join(&clean);
     let mut n = 2;
     while dir.exists() { dir = base.join(format!("{clean}-{n}")); n += 1; }

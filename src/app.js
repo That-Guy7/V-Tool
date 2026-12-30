@@ -12,7 +12,13 @@ for (const name of Object.keys(tabs)) {
   const b = document.createElement("button");
   b.textContent = name; b.onclick = () => show(name); $("tabs").append(b);
 }
-const say = t => $("msg").textContent = t;
+let sayTimer;
+// messages disappear by themselves
+const say = t => {
+  clearTimeout(sayTimer);
+  $("msg").textContent = t;
+  if (t) sayTimer = setTimeout(() => $("msg").textContent = "", 7000);
+};
 const intros = {
   "Home": "Make a mod step by step, or open a saved project.",
   "Video to sprites": "Turn a video into a sprite sheet: load it, get the frames, then export.",

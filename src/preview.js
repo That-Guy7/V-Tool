@@ -146,6 +146,7 @@ $("psave").onclick = async () => {
   const xml = `<?xml version="1.0" encoding="utf-8"?>\n<TextureAtlas imagePath="gfDanceTitle.png">\n${rows.join("\n")}\n</TextureAtlas>\n`;
   const blob = await new Promise(r => sheet.toBlob(r, "image/png"));
   window.last = { png: new File([blob], "gfDanceTitle.png"), xml: new File([xml], "gfDanceTitle.xml") };
+  if (window.putOnly) return; // "Put in my mod" needs no copy on disk
   try { say("Saved to " + await window.__TAURI__.core.invoke("save_sheet", { name: "gfDanceTitle", png: Array.from(new Uint8Array(await blob.arrayBuffer())), xml })); }
   catch (e) { say("Could not save: " + e); }
 };

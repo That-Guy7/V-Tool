@@ -2,8 +2,54 @@
 const MOVES = {
   bf: ["idle", "singLEFT", "singDOWN", "singUP", "singRIGHT", "singLEFTmiss", "singDOWNmiss", "singUPmiss", "singRIGHTmiss", "hey", "firstDeath", "deathLoop", "deathConfirm"],
   dad: ["idle", "singLEFT", "singDOWN", "singUP", "singRIGHT"],
-  gf: ["danceLeft", "danceRight", "cheer", "sad", "singLEFT", "singDOWN", "singUP", "singRIGHT"]
+  gf: ["danceLeft", "danceRight", "cheer", "combo50", "drop70", "hairBlow", "hairFall", "scared", "singLEFT", "singDOWN", "singUP", "singRIGHT"]
 };
+const VARIANTS = {
+  car: { moves: ["danceLeft", "danceRight", "idle-hold", "duck"], camera: [0, -199] },
+  christmas: { moves: ["danceLeft", "danceRight", "combo50", "drop70"], camera: [1, 8] },
+  dark: { moves: ["danceLeft", "danceRight", "combo50", "drop70", "scared"], camera: [12, 8] }
+};
+// The game has its own script for these characters, and it expects its own image format.
+// A mod that replaces one needs a script with the same file name.
+const GAME_SCRIPTS = {
+  "gf": "GirlfriendCharacter", "gf-dark": "GirlfriendDarkCharacter", "nene": "NeneBaseCharacter",
+  "bf": "BoyfriendCharacter", "bf-dark": "BoyfriendDarkCharacter", "bf-christmas": "BoyfriendChristmasCharacter",
+  "bf-pixel": "BFPixelCharacter", "pico-playable": "PicoPlayerBaseCharacter", "monster": "MonsterCharacter", "tankman": "TankmanCharacter"
+};
+// keeps what the normal GF's script did: tutorial position and not cutting off her hair animation
+const GF_EXTRAS = `
+  override function onAdd(event:ScriptEvent):Void
+  {
+    if (this.characterType == CharacterType.DAD)
+    {
+      var pos = currentStage.getGirlfriendPosition();
+      this.originalPosition.x = pos.x - this.characterOrigin.x;
+      this.originalPosition.y = pos.y - this.characterOrigin.y;
+      this.resetPosition();
+    }
+  }
+
+  override function dance(force:Bool):Void
+  {
+    if (!force && getCurrentAnimation().indexOf('hair') == 0 && !isAnimationFinished()) return;
+    super.dance(force);
+  }
+`;
+function gameScript(id, renderType) {
+  const base = renderType === "multisparrow" ? "MultiSparrowCharacter" : "SparrowCharacter";
+  return `import funkin.play.character.${base};
+import funkin.play.character.CharacterType;
+
+class ${GAME_SCRIPTS[id]} extends ${base}
+{
+  function new()
+  {
+    super('${id}');
+  }
+${id === "gf" ? GF_EXTRAS : ""}}
+`;
+}
+let cache = {}; // keeps the choices of hidden rows
 const sheets = {}, cv = $("cstage"), g = cv.getContext("2d");
 let current = null;
 
@@ -43,21 +89,23 @@ function select(r) {
 }
 $("cclear").onclick = () => {
   for (const k of Object.keys(sheets)) delete sheets[k];
-  $("moves").replaceChildren(); rows(); $("csheets").value = ""; say("Character sheets and moves cleared.");
+  $("moves").replaceChildren(); cache = {}; rows(); $("csheets").value = ""; say("Character sheets and moves cleared.");
 };
 $("clast").onclick = () => window.last ? addSheets([window.last.png, window.last.xml]) : say("Export something in Video to sprites first.");
 
 function rows() {
-  const old = Object.fromEntries([...$("moves").children].map(r => [r.dataset.move, r]));
+  for (const r of $("moves").children) cache[r.dataset.move] = [r.querySelector("select").value, r.querySelector(".dx").value, r.querySelector(".dy").value];
+  const type = $("ctype").value, list = [...MOVES[type]];
+  if (type === "gf") for (const [v, info] of Object.entries(VARIANTS)) if ($("v-" + v).checked) list.push(...info.moves.map(m => v + ":" + m));
   const choices = Object.entries(sheets).filter(([, s]) => s.img && s.anims).flatMap(([k, s]) => Object.keys(s.anims).map(p => [k, p]));
-  $("moves").replaceChildren(...MOVES[$("ctype").value].map(move => {
+  $("moves").replaceChildren(...list.map(move => {
     const r = document.createElement("div"); r.className = "row"; r.dataset.move = move;
     r.innerHTML = '<button></button><select></select><label>Move right<input type="number" class="dx" value="0"></label><label>Move down<input type="number" class="dy" value="0"></label><button class="clr">Clear move</button>';
     const sel = r.querySelector("select");
-    r.querySelector("button").textContent = move;
+    r.querySelector("button").textContent = move.includes(":") ? "gf-" + move.replace(":", " · ") : move;
     sel.add(new Option("(not used)", ""));
     for (const c of choices) sel.add(new Option(c[0] + " : " + c[1], JSON.stringify(c)));
-    if (old[move]) { sel.value = old[move].querySelector("select").value; for (const k of [".dx", ".dy"]) r.querySelector(k).value = old[move].querySelector(k).value; }
+    if (cache[move]) { sel.value = cache[move][0]; r.querySelector(".dx").value = cache[move][1]; r.querySelector(".dy").value = cache[move][2]; }
     r.onpointerdown = r.onfocusin = () => select(r);
     r.querySelector("button").onclick = () => select(r);
     r.querySelector(".clr").onclick = () => { sel.value = ""; for (const k of [".dx", ".dy"]) r.querySelector(k).value = 0; };
@@ -66,8 +114,10 @@ function rows() {
   select([...$("moves").children].find(r => r.dataset.move === current?.dataset.move) || $("moves").firstChild);
   sheetList();
 }
-$("ctype").onchange = rows;
-rows();
+const showVars = () => $("gfvars").hidden = $("ctype").value !== "gf";
+$("ctype").onchange = () => { rows(); showVars(); };
+rows(); showVars();
+for (const v of Object.keys(VARIANTS)) $("v-" + v).onchange = rows;
 // used by Save project
 window.charState = {
   get: () => ({
@@ -77,7 +127,7 @@ window.charState = {
   }),
   set: async s => {
     for (const k of Object.keys(sheets)) delete sheets[k];
-    $("ctype").value = s.type; $("moves").replaceChildren(); rows(); await addSheets(s.files);
+    $("ctype").value = s.type; $("moves").replaceChildren(); cache = {}; rows(); showVars(); await addSheets(s.files);
     for (const [move, value, dx, dy] of s.moves) {
       const r = [...$("moves").children].find(r => r.dataset.move === move); if (!r) continue;
       r.querySelector("select").value = value; r.querySelector(".dx").value = dx; r.querySelector(".dy").value = dy;
@@ -117,30 +167,53 @@ cv.onpointermove = e => {
 $("cadd").onclick = async () => {
   const type = $("ctype").value, name = $("cname").value.trim(), id = name.toLowerCase().replace(/[^a-z0-9-]/g, "");
   if (!id) return say("Give your character a name.");
-  const used = [...$("moves").children].filter(r => r.querySelector("select").value);
-  const missing = MOVES[type].slice(0, type === "gf" ? 2 : 5).filter(m => !used.some(r => r.dataset.move === m));
+  const chosen = [...$("moves").children].filter(r => r.querySelector("select").value);
+  const sheetOf = r => JSON.parse(r.querySelector("select").value)[0];
+  const moveOf = r => r.dataset.move.split(":").pop();
+  const base = chosen.filter(r => !r.dataset.move.includes(":"));
+  const missing = MOVES[type].slice(0, type === "gf" ? 2 : 5).filter(m => !base.some(r => moveOf(r) === m));
   if (missing.length) return say("These moves are needed: " + missing.join(", "));
-  const keys = [...new Set(used.map(r => JSON.parse(r.querySelector("select").value)[0]))];
+  const keys = [...new Set(chosen.map(sheetOf))];
   const path = k => "characters/" + id + (keys.indexOf(k) ? "-" + keys.indexOf(k) : "");
-  const animations = used.map(r => {
-    const [k, p] = JSON.parse(r.querySelector("select").value), a = { name: r.dataset.move, prefix: p, offsets: [used[0].querySelector(".dx").value - r.querySelector(".dx").value, used[0].querySelector(".dy").value - r.querySelector(".dy").value] };
-    if (k !== keys[0]) a.assetPath = path(k);
-    if (r.dataset.move === "deathLoop") a.looped = true;
-    // GF: if both dance sides use the same animation, each side gets half
-    const [l, rt] = ["danceLeft", "danceRight"].map(m => used.find(u => u.dataset.move === m)?.querySelector("select").value);
-    if (/^dance/.test(a.name) && l === rt) {
-      const n = sheets[k].anims[p].length, half = Math.floor(n / 2);
-      a.frameIndices = Array.from({ length: half }, (_, i) => i + (a.name === "danceRight" ? half : 0));
+  // builds one character file from a set of rows
+  const make = (used, title, camera) => {
+    const main = sheetOf(used[0]);
+    const animations = used.map(r => {
+      const [k, p] = JSON.parse(r.querySelector("select").value), name = moveOf(r);
+      const a = { name, prefix: p, offsets: [base[0].querySelector(".dx").value - r.querySelector(".dx").value, base[0].querySelector(".dy").value - r.querySelector(".dy").value] };
+      if (k !== main) a.assetPath = path(k);
+      if (name === "deathLoop" || name === "idle-hold") a.looped = true;
+      // if both dance sides use the same animation, each side gets half
+      const [l, rt] = ["danceLeft", "danceRight"].map(m => used.find(u => moveOf(u) === m)?.querySelector("select").value);
+      if (/^dance/.test(name) && l === rt) {
+        const half = Math.floor(sheets[k].anims[p].length / 2);
+        a.frameIndices = Array.from({ length: half }, (_, i) => i + (name === "danceRight" ? half : 0));
+      }
+      return a;
+    });
+    return { version: "1.0.0", name: title, renderType: new Set(used.map(sheetOf)).size > 1 ? "multisparrow" : "sparrow", assetPath: path(main),
+      flipX: type === "bf", singTime: 8, scale: (+$("csize").value || 100) / 100, offsets: [+$("cx").value || 0, +$("cy").value || 0], cameraOffsets: camera,
+      startingAnimation: type === "gf" ? "danceRight" : "idle", animations };
+  };
+  const files = [];
+  const json = (file, data) => {
+    if (GAME_SCRIPTS[file]) files.push({ folder: "scripts/characters", file: new File([gameScript(file, data.renderType)], file + ".hxc") });
+    return { folder: "data/characters", file: new File([JSON.stringify(data, null, 2)], file + ".json") };
+  };
+  files.push(json(id, make(base, name, [0, 0])));
+  if (type === "gf") {
+    window.extra = window.extra.filter(x => !((x.folder === "data/characters" || x.folder === "scripts/characters") && Object.keys(VARIANTS).some(v => x.file.name.split(".")[0] === "gf-" + v)));
+    for (const [v, info] of Object.entries(VARIANTS)) {
+      if (!$("v-" + v).checked || id === "gf-" + v) continue;
+      // a version's own row wins; an empty one uses the normal GF's move, if she has it
+      const own = info.moves.map(m => chosen.find(r => r.dataset.move === v + ":" + m) || base.find(r => moveOf(r) === m)).filter(Boolean);
+      files.push(json("gf-" + v, make(own, name + " (" + v + ")", info.camera)));
     }
-    return a;
-  });
-  const data = { version: "1.0.0", name, renderType: keys.length > 1 ? "multisparrow" : "sparrow", assetPath: path(keys[0]),
-    flipX: type === "bf", singTime: 8, scale: (+$("csize").value || 100) / 100, offsets: [+$("cx").value || 0, +$("cy").value || 0], cameraOffsets: [0, 0], startingAnimation: type === "gf" ? "danceRight" : "idle", animations };
-  const files = [{ folder: "data/characters", file: new File([JSON.stringify(data, null, 2)], id + ".json") }];
+  }
   for (const k of keys) {
-    const base = path(k).split("/")[1];
-    files.push({ folder: "images/characters", file: new File([sheets[k].png], base + ".png") });
-    files.push({ folder: "images/characters", file: new File([sheets[k].xml.replace(/imagePath="[^"]*"/, `imagePath="${base}.png"`)], base + ".xml") });
+    const file = path(k).split("/")[1];
+    files.push({ folder: "images/characters", file: new File([sheets[k].png], file + ".png") });
+    files.push({ folder: "images/characters", file: new File([sheets[k].xml.replace(/imagePath="[^"]*"/, `imagePath="${file}.png"`)], file + ".xml") });
   }
   if ($("cicon").files[0]) {
     // the game wants two 150x150 faces side by side: normal and losing
